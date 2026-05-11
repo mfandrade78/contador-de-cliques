@@ -1,0 +1,81 @@
+import { useState, useEffect, useRef } from "react";
+
+const Contador = () => {
+    const [count, setCount] = useState(0);
+    const [burst, setBurst] = useState([]);
+    const [shake, setShake] = useState(false);
+    const burstId = useRef(0);
+
+    const incrementarContador = () => {
+        setCount((prev) => prev + 1);
+
+        setShake(true);
+        setTimeout(() => setShake(false), 300);
+
+        const id = burstId.current++;
+        setBurst((prev) => [...prev, id]);
+        setTimeout(() => {
+            setBurst((prev) => prev.filter((b) => b !== id));
+        }, 900);
+    };
+
+    const resetContador = () => {
+        setCount(0);
+    };
+
+    const milestones = [10, 25, 50, 100];
+    const isMilestone = milestones.includes(count);
+
+    return (
+        <>
+            <div className="app-wrapper">
+                <div className="blob blob-1"></div>
+                <div className="blob blob-2"></div>
+                <div className="blob blob-3"></div>
+                <div className="blob blob-4"></div>
+            
+                <div className="card">
+                    <div className="label">Contador de Cliques</div>
+
+                    <div className="count-wrapper">
+                        <span className={`count ${shake ? "shake" : ""} ${isMilestone ? "milestone" : ""}`}>
+                            {count}
+                        </span>
+                        {burst.map((id) => (
+                            <span key={id} className="particle">+1</span>
+                        ))}
+                        </div>
+
+                        {isMilestone ? (
+                            <p className="milestone-badge">🎉 Marco atingido!</p>
+                          ) : (
+                            <div className="no-badge" />
+                          )}
+
+                          {/* Progresso para o próximo milestone*/}
+                          {(() => {
+                            const next = milestones.find((m) => m > count) ?? milestones[milestones.length - 1];
+                            const prev = milestones.filter((m) => m <= count).at(-1) ?? 0;
+                            const pct = next === prev ? 100 : Math.min(100, ((count - prev) / (next - prev)) * 100);
+
+                            return (
+                                <div className="progress-bar-wrap">
+                                    <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
+                                </div>
+                            );
+                          })()}
+
+                          <button className="btn-click" onClick={incrementarContador}>
+                            Clique aqui
+                          </button>
+
+                          <button className="btn-reset" onClick={resetContador}>
+                            Reiniciar
+                          </button>
+                    </div>
+                </div> 
+            </>    
+    );
+};
+
+export default Contador;
